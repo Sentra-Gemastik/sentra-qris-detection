@@ -1,23 +1,25 @@
 import base64
-import numpy as np
-import cv2
-from fastapi import FastAPI, WebSocket, APIRouter
-from pathlib import Path
-import torch
 import os
+import traceback
+from pathlib import Path
+
+import cv2
+import numpy as np
+import torch
+from fastapi import APIRouter, FastAPI, WebSocket
+
 from models.common import DetectMultiBackend
 from utils.general import non_max_suppression, scale_boxes
 from utils.torch_utils import select_device
-import traceback
 
 app = FastAPI()
 
 api_router = APIRouter(prefix="/api/v1")
 qris_router = APIRouter(prefix="/qris")
 
-weights = os.environ.get('MODEL_PATH', 'runs/train/qris-v12/weights/best.pt')
+weights = os.environ.get("MODEL_PATH", "runs/train/qris-v12/weights/best.pt")
 print(f"Using model from: {weights}")
-device = select_device('')
+device = select_device("")
 try:
     model = DetectMultiBackend(weights, device=device, dnn=False, data=None, fp16=False)
     stride = model.stride
@@ -31,9 +33,11 @@ except Exception as e:
     if model_path.exists():
         print(f"File exists, size: {model_path.stat().st_size} bytes")
     else:
-        print(f"File does not exist!")
+        print("File does not exist!")
     import sys
+
     sys.exit(1)
+
 
 def process_image(img):
     img_resized = letterbox(img, imgsz, stride=stride, auto=True)[0]
@@ -45,6 +49,7 @@ def process_image(img):
         img_tensor = img_tensor.unsqueeze(0)
     return img_tensor
 
+
 def letterbox(im, new_shape=(640, 640), color=(114, 114, 114), auto=True, scaleFill=False, scaleup=True, stride=32):
     shape = im.shape[:2]
     if isinstance(new_shape, int):
@@ -53,7 +58,7 @@ def letterbox(im, new_shape=(640, 640), color=(114, 114, 114), auto=True, scaleF
     if not scaleup:
         r = min(r, 1.0)
     ratio = r, r
-    new_unpad = int(round(shape[1] * r)), int(round(shape[0] * r))
+    new_unpad = round(shape[1] * r), round(shape[0] * r)
     dw, dh = new_shape[1] - new_unpad[0], new_shape[0] - new_unpad[1]
     if auto:
         dw, dh = np.mod(dw, stride), np.mod(dh, stride)
@@ -65,10 +70,11 @@ def letterbox(im, new_shape=(640, 640), color=(114, 114, 114), auto=True, scaleF
     dh /= 2
     if shape[::-1] != new_unpad:
         im = cv2.resize(im, new_unpad, interpolation=cv2.INTER_LINEAR)
-    top, bottom = int(round(dh - 0.1)), int(round(dh + 0.1))
-    left, right = int(round(dw - 0.1)), int(round(dw + 0.1))
+    top, bottom = round(dh - 0.1), round(dh + 0.1)
+    left, right = round(dw - 0.1), round(dw + 0.1)
     im = cv2.copyMakeBorder(im, top, bottom, left, right, cv2.BORDER_CONSTANT, value=color)
     return im, ratio, (dw, dh)
+
 
 @qris_router.websocket("/ws")
 async def websocket_endpoint(websocket: WebSocket):
@@ -97,7 +103,7 @@ async def websocket_endpoint(websocket: WebSocket):
 
             if pred is not None and len(pred):
                 pred[:, :4] = scale_boxes(img_tensor.shape[2:], pred[:, :4], img.shape).round()
-                x1, y1, x2, y2, conf, cls = pred[0].cpu().numpy()
+                x1, y1, x2, y2, conf, _cls = pred[0].cpu().numpy()
 
                 w, h = img.shape[1], img.shape[0]
                 box_w, box_h = x2 - x1, y2 - y1
@@ -124,15 +130,15 @@ async def websocket_endpoint(websocket: WebSocket):
                 elif too_large:
                     distance_msg = "terlalu dekat"
                 else:
-                    width_diff = abs(box_w/w - ideal_width_ratio)
+                    width_diff = abs(box_w / w - ideal_width_ratio)
                     if width_diff > 0.25:
-                        if box_w/w < ideal_width_ratio:
+                        if box_w / w < ideal_width_ratio:
                             distance_msg = "sedikit kurang dekat"
                         else:
                             distance_msg = "sedikit terlalu dekat"
                     else:
                         distance_msg = None
-                
+
                 # Tentukan pesan posisi
                 if too_left and too_high:
                     position_msg = "geser ke kanan-bawah"
@@ -152,7 +158,7 @@ async def websocket_endpoint(websocket: WebSocket):
                     position_msg = "geser ke atas"
                 else:
                     position_msg = None
-                
+
                 # Gabungkan pesan
                 if distance_msg and position_msg:
                     msg = f"QRIS {distance_msg}, {position_msg}"
@@ -163,11 +169,10 @@ async def websocket_endpoint(websocket: WebSocket):
                 else:
                     msg = "OK"
 
-
-                horizontal_score = 100 - min(100, abs(cx - w/2) / (w/4) * 100)
-                vertical_score = 100 - min(100, abs(cy - h/2) / (h/4) * 100)
-                size_diff = abs(box_w/w - ideal_width_ratio)
-                size_score = 100 - min(100, size_diff / (ideal_width_ratio/2) * 100)
+                horizontal_score = 100 - min(100, abs(cx - w / 2) / (w / 4) * 100)
+                vertical_score = 100 - min(100, abs(cy - h / 2) / (h / 4) * 100)
+                size_diff = abs(box_w / w - ideal_width_ratio)
+                size_score = 100 - min(100, size_diff / (ideal_width_ratio / 2) * 100)
                 position_score = int((horizontal_score + vertical_score + size_score) / 3)
 
                 result = {
@@ -180,8 +185,8 @@ async def websocket_endpoint(websocket: WebSocket):
                         "horizontal_score": int(horizontal_score),
                         "vertical_score": int(vertical_score),
                         "size_score": int(size_score),
-                        "overall_score": position_score
-                    }
+                        "overall_score": position_score,
+                    },
                 }
             else:
                 result = {
@@ -190,8 +195,8 @@ async def websocket_endpoint(websocket: WebSocket):
                         "horizontal_score": 0,
                         "vertical_score": 0,
                         "size_score": 0,
-                        "overall_score": 0
-                    }
+                        "overall_score": 0,
+                    },
                 }
 
             await websocket.send_json(result)
@@ -202,16 +207,20 @@ async def websocket_endpoint(websocket: WebSocket):
             await websocket.send_json({"error": str(e), "detail": error_detail})
             continue
 
+
 api_router.include_router(qris_router)
 app.include_router(api_router)
+
 
 @app.get("/")
 def read_root():
     return {"message": "QRIS Detection Service is running"}
 
+
 if __name__ == "__main__":
-    import uvicorn
     import os
+
+    import uvicorn
 
     port = int(os.environ.get("PORT", 8080))
 

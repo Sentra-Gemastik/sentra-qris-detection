@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="id">
   <head>
     <meta charset="UTF-8" />
@@ -139,10 +139,7 @@
 
       <div class="input-group">
         <label for="wsUrl">WebSocket URL</label>
-        <input
-          type="text"
-          id="wsUrl"
-          value="ws://localhost:8080/api/v1/ktp/ws" />
+        <input type="text" id="wsUrl" value="ws://localhost:8080/api/v1/ktp/ws" />
       </div>
 
       <button id="connectBtn">Connect</button>
@@ -237,11 +234,7 @@
           };
 
           websocket.onclose = (event) => {
-            logMessage(
-              `Connection closed (Code: ${event.code} ${
-                event.reason ? "- " + event.reason : ""
-              })`
-            );
+            logMessage(`Connection closed (Code: ${event.code} ${event.reason ? "- " + event.reason : ""})`);
             updateStatus("Disconnected", "error");
             connectBtn.disabled = false;
             disconnectBtn.disabled = true;
@@ -263,9 +256,7 @@
 
               // Check if data is binary or text
               if (event.data instanceof Blob) {
-                logMessage(
-                  `Received binary message of size: ${event.data.size} bytes`
-                );
+                logMessage(`Received binary message of size: ${event.data.size} bytes`);
                 // Handle binary message if needed
               } else {
                 // Try to parse as JSON
@@ -320,9 +311,7 @@
             canvas.width = video.videoWidth;
             canvas.height = video.videoHeight;
 
-            logMessage(
-              `Camera started (${video.videoWidth}x${video.videoHeight})`
-            );
+            logMessage(`Camera started (${video.videoWidth}x${video.videoHeight})`);
             startCameraBtn.disabled = true;
             stopCameraBtn.disabled = false;
             switchCameraBtn.disabled = false;
@@ -363,13 +352,8 @@
 
       // Switch camera
       switchCameraBtn.addEventListener("click", async () => {
-        currentFacingMode =
-          currentFacingMode === "environment" ? "user" : "environment";
-        logMessage(
-          `Switching to ${
-            currentFacingMode === "environment" ? "back" : "front"
-          } camera...`
-        );
+        currentFacingMode = currentFacingMode === "environment" ? "user" : "environment";
+        logMessage(`Switching to ${currentFacingMode === "environment" ? "back" : "front"} camera...`);
 
         if (stream) {
           // Stop current camera
@@ -391,9 +375,7 @@
               // Update canvas dimensions
               canvas.width = video.videoWidth;
               canvas.height = video.videoHeight;
-              logMessage(
-                `Camera switched (${video.videoWidth}x${video.videoHeight})`
-              );
+              logMessage(`Camera switched (${video.videoWidth}x${video.videoHeight})`);
             };
           } catch (error) {
             logMessage(`Error switching camera: ${error}`, true);
@@ -439,13 +421,7 @@
 
       // Capture and send frame
       function captureAndSendFrame() {
-        if (
-          !stream ||
-          !canvas ||
-          !websocket ||
-          websocket.readyState !== WebSocket.OPEN
-        )
-          return;
+        if (!stream || !canvas || !websocket || websocket.readyState !== WebSocket.OPEN) return;
 
         const ctx = canvas.getContext("2d");
         ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
@@ -463,7 +439,7 @@
             }
           },
           "image/jpeg",
-          0.8
+          0.8,
         );
       }
 
@@ -505,11 +481,7 @@
           ctx.font = "24px Arial";
           ctx.fillStyle = "#d32f2f";
           ctx.textAlign = "center";
-          ctx.fillText(
-            "KTP tidak terdeteksi",
-            canvas.width / 2,
-            canvas.height / 2
-          );
+          ctx.fillText("KTP tidak terdeteksi", canvas.width / 2, canvas.height / 2);
           ctx.textAlign = "start"; // Reset alignment
         }
       }
