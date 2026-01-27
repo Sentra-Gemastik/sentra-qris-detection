@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="id">
   <head>
     <meta charset="UTF-8" />
@@ -142,7 +142,8 @@
         <input
           type="text"
           id="wsUrl"
-          value="ws://localhost:8080/api/v1/ktp/ws" />
+          value="ws://localhost:8080/api/v1/ktp/ws"
+        />
       </div>
 
       <button id="connectBtn">Connect</button>
@@ -240,7 +241,7 @@
             logMessage(
               `Connection closed (Code: ${event.code} ${
                 event.reason ? "- " + event.reason : ""
-              })`
+              })`,
             );
             updateStatus("Disconnected", "error");
             connectBtn.disabled = false;
@@ -264,7 +265,7 @@
               // Check if data is binary or text
               if (event.data instanceof Blob) {
                 logMessage(
-                  `Received binary message of size: ${event.data.size} bytes`
+                  `Received binary message of size: ${event.data.size} bytes`,
                 );
                 // Handle binary message if needed
               } else {
@@ -321,7 +322,7 @@
             canvas.height = video.videoHeight;
 
             logMessage(
-              `Camera started (${video.videoWidth}x${video.videoHeight})`
+              `Camera started (${video.videoWidth}x${video.videoHeight})`,
             );
             startCameraBtn.disabled = true;
             stopCameraBtn.disabled = false;
@@ -368,7 +369,7 @@
         logMessage(
           `Switching to ${
             currentFacingMode === "environment" ? "back" : "front"
-          } camera...`
+          } camera...`,
         );
 
         if (stream) {
@@ -392,7 +393,7 @@
               canvas.width = video.videoWidth;
               canvas.height = video.videoHeight;
               logMessage(
-                `Camera switched (${video.videoWidth}x${video.videoHeight})`
+                `Camera switched (${video.videoWidth}x${video.videoHeight})`,
               );
             };
           } catch (error) {
@@ -463,7 +464,7 @@
             }
           },
           "image/jpeg",
-          0.8
+          0.8,
         );
       }
 
@@ -508,7 +509,7 @@
           ctx.fillText(
             "KTP tidak terdeteksi",
             canvas.width / 2,
-            canvas.height / 2
+            canvas.height / 2,
           );
           ctx.textAlign = "start"; // Reset alignment
         }
